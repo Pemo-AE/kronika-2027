@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Kronika 2027</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+  <!-- EKRAN LOGOWANIA -->
+  <section id="auth-view" class="auth-screen">
+    <div class="card auth-card">
+      <h1>Kronika 2027</h1>
+      <p class="muted">Pamiętnik + System Rozliczeń „Zero Litości”</p>
+      <form id="login-form">
+        <label>E-mail
+          <input type="email" id="login-email" required autocomplete="username" />
+        </label>
+        <label>Hasło
+          <input type="password" id="login-password" required autocomplete="current-password" />
+        </label>
+        <button type="submit" class="btn primary full">Zaloguj się</button>
+        <p id="auth-error" class="error-text"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- GŁÓWNA APLIKACJA -->
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <strong>Kronika 2027</strong>
+        <input type="date" id="active-date-input" />
+      </div>
+      <nav class="nav-desktop">
+        <button class="nav-btn active" data-tab="today">Dzisiaj</button>
+        <button class="nav-btn" data-tab="study">Nauka i Gry</button>
+        <button class="nav-btn" data-tab="diary">Pamiętnik</button>
+        <button class="nav-btn" data-tab="stats">Statystyki</button>
+        <button class="nav-btn" data-tab="settings">Ustawienia</button>
+        <button id="btn-logout" class="btn ghost small">Wyloguj</button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <!-- ZAKŁADKA 1: DZISIAJ -->
+      <section id="tab-today" class="tab-panel active">
+        <div id="lock-banner" class="banner info hidden">
+          🔒 Ten dzień został oceniony i zamknięty w bazie. Edycja jest zablokowana.
+        </div>
+        <div id="penalties-banner" class="banner danger hidden"></div>
+        <div id="yesterday-priorities-box" class="card accent-left hidden"></div>
+
+        <!-- Strumień dnia na żywo -->
+        <div class="card">
+          <h2>Strumień dnia na żywo</h2>
+          <p class="muted small">Notuj na gorąco z automatyczną godziną. To główny dowód dla Mentora.</p>
+          <form id="event-form" class="stream-form">
+            <div class="row">
+              <select id="event-category">
+                <option value="thought">Myśl / Obserwacja</option>
+                <option value="decision">Decyzja</option>
+                <option value="win">Sukces / Dowóz</option>
+                <option value="fail">Wpadka / Błąd</option>
+                <option value="study">Nauka</option>
+                <option value="school">Szkoła</option>
+                <option value="game">Gry</option>
+              </select>
+              <select id="event-root-cause" class="hidden">
+                <option value="">Przyczyna wpadki...</option>
+                <option value="fatigue">Zmęczenie</option>
+                <option value="phone_scroll">Telefon / Scroll</option>
+                <option value="no_plan">Brak planu</option>
+                <option value="laziness">Lenistwo / Odkładanie</option>
+                <option value="stress">Stres / Emocje</option>
+                <option value="social">Towarzystwo</option>
+                <option value="other">Inne</option>
+              </select>
+            </div>
+            <div class="row">
+              <input type="text" id="event-content" placeholder="Konkret: co zrobiłeś, jaka decyzja, jaki wynik..." required />
+              <button type="submit" class="btn primary">Dodaj</button>
+            </div>
+          </form>
+          <div id="events-list" class="timeline"></div>
+        </div>
+
+        <!-- Podsumowanie i metryki dnia -->
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Metryki i zamknięcie dnia</h2>
+            <span id="save-status" class="muted small"></span>
+          </div>
+
+          <label>Tytuł dnia (1 krótkie zdanie do pamiętnika)
+            <input type="text" id="day-title" placeholder="Np. Dowieziona matma mimo zmęczenia, ale poległem na kaloriach" />
+          </label>
+
+          <div class="grid-4">
+            <label>Energia (1–5)
+              <input type="number" id="energy" min="1" max="5" />
+            </label>
+            <label>Nastrój (1–5)
+              <input type="number" id="mood" min="1" max="5" />
+            </label>
+            <label>Kalorie (cel: poniżej 2600)
+              <input type="number" id="calories" min="0" placeholder="kcal" />
+            </label>
+            <label>Sen (cel: min. 8 h)
+              <input type="number" id="sleep-hours" step="0.25" min="0" max="24" placeholder="godz." />
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label>Zaśnięcie (poprzednia noc)
+              <input type="time" id="sleep-start" />
+            </label>
+            <label>Pobudka (dzisiaj)
+              <input type="time" id="wake-time" />
+            </label>
+          </div>
+
+          <h3>Nawyki zaplanowane na dziś</h3>
+          <div id="today-habits-list" class="habits-grid"></div>
+
+          <h3>Dzienne rundy: Wnisze i Krillion</h3>
+          <div class="grid-2">
+            <div class="subcard">
+              <strong>Wnisze</strong>
+              <div class="row">
+                <select id="wnisze-status">
+                  <option value="skipped">Nie zagrano</option>
+                  <option value="played">Zagrano</option>
+                  <option value="banned_by_penalty">Zakaz (Kara)</option>
+                  <option value="exempt">Siła wyższa</option>
+                </select>
+                <input type="number" id="wnisze-score" placeholder="Punkty" />
+              </div>
+            </div>
+            <div class="subcard">
+              <strong>Krillion</strong>
+              <div class="row">
+                <select id="krillion-status">
+                  <option value="skipped">Nie zagrano</option>
+                  <option value="played">Zagrano</option>
+                  <option value="banned_by_penalty">Zakaz (Kara)</option>
+                  <option value="exempt">Siła wyższa</option>
+                </select>
+                <input type="number" id="krillion-score" placeholder="Punkty" />
+              </div>
+            </div>
+          </div>
+
+          <h3>Szkoła i nauka</h3>
+          <div class="grid-3">
+            <label>Szkoła
+              <select id="school-status">
+                <option value="ok">Pod kontrolą</option>
+                <option value="medium">Średnio</option>
+                <option value="failed">Zawalona</option>
+                <option value="off_day">Dzień wolny</option>
+              </select>
+            </label>
+            <label>Liczba zaległości szkolnych
+              <input type="number" id="school-backlog" min="0" value="0" />
+            </label>
+            <label>Plan nauki własnej
+              <select id="learning-status">
+                <option value="">— wybierz —</option>
+                <option value="done">Dowieziony</option>
+                <option value="partial">Częściowo</option>
+                <option value="failed">Zawalony</option>
+              </select>
+            </label>
+          </div>
+
+          <label>Wieczorna refleksja (co nie zmieściło się w strumieniu)
+            <textarea id="evening-reflection" rows="3" placeholder="Szczery bilans dnia..."></textarea>
+          </label>
+
+          <label>Twarde priorytety na JUTRO (1–3 punkty — rozliczę Cię z nich jutro)
+            <textarea id="tomorrow-priorities" rows="2" placeholder="1. ...&#10;2. ..."></textarea>
+          </label>
+
+          <label>Siła wyższa (TYLKO szpital / choroba / nagłe zdarzenie losowe)
+            <input type="text" id="exemption-reason" placeholder="Zostaw puste w normalny dzień" />
+          </label>
+
+          <button id="btn-save-day" class="btn primary full">Zapisz wersję dnia w chmurze</button>
+        </div>
+
+        <!-- Sekcja Mentora -->
+        <div class="card">
+          <h2>Rozliczenie z Mentorem</h2>
+          <p class="muted small">1) Zapisz dzień → 2) Skopiuj pakiet i wklej w miesięcznym czacie z Mentorem → 3) Wklej zwrotny blok JSON, żeby zapisać ocenę i zamknąć dzień.</p>
+          <button id="btn-copy-mentor" class="btn secondary full">📋 Kopiuj pakiet dnia dla Mentora</button>
+
+          <div id="mentor-import-box" class="mt">
+            <label>Wklej zwrotny blok JSON od Mentora
+              <textarea id="mentor-json-input" rows="4" placeholder='{"mentor_score": 7, "mentor_pros": "...", ...}'></textarea>
+            </label>
+            <button id="btn-import-mentor" class="btn danger full">Zapisz Werdykt Mentora i Zamknij Dzień 🔒</button>
+          </div>
+
+          <div id="mentor-result-preview" class="mentor-box hidden"></div>
+        </div>
+      </section>
+
+      <!-- ZAKŁADKA 2: NAUKA I GRY -->
+      <section id="tab-study" class="tab-panel">
+        <div class="card">
+          <h2>Przedmioty i tory etapowe</h2>
+          <div id="tracks-list"></div>
+
+          <details class="mt">
+            <summary>+ Dodaj nowy przedmiot / tor nauki</summary>
+            <form id="track-form" class="mt">
+              <div class="grid-2">
+                <label>Nazwa przedmiotu
+                  <input type="text" id="track-name" placeholder="Np. Matematyka / Angielski słówka" required />
+                </label>
+                <label>Tryb śledzenia
+                  <select id="track-type">
+                    <option value="week_day">Etapowy (Tydzień / Dzień)</option>
+                    <option value="counter">Licznik puli (Nauczone / Do nauczenia)</option>
+                    <option value="general">Przedmiot szkolny (Oceny i czas)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid-4">
+                <label>Start: Tydzień / Nauczone
+                  <input type="number" id="track-primary" value="1" />
+                </label>
+                <label>Start: Dzień / Do nauczenia
+                  <input type="number" id="track-secondary" value="1" />
+                </label>
+                <label>Cel końcowy (opcj.)
+                  <input type="number" id="track-target" placeholder="Np. 76 lub 2000" />
+                </label>
+                <label>Jednostka (opcj.)
+                  <input type="text" id="track-unit" placeholder="Np. słówek / tyg." />
+                </label>
+              </div>
+              <button type="submit" class="btn primary">Dodaj tor nauki</button>
+            </form>
+          </details>
+        </div>
+
+        <div class="card">
+          <h2>Hall of Fame — Osiągnięcia z gier</h2>
+          <form id="ach-form" class="grid-3">
+            <input type="text" id="ach-game" placeholder="Gra (np. DSJ4, Wnisze...)" required />
+            <input type="text" id="ach-title" placeholder="Osiągnięcie / rekord" required />
+            <button type="submit" class="btn primary">Zapisz na wybraną datę</button>
+          </form>
+          <input type="text" id="ach-notes" class="mt-sm" placeholder="Dodatkowy komentarz (opcjonalnie)" />
+          <div id="achievements-list" class="mt"></div>
+        </div>
+      </section>
+
+      <!-- ZAKŁADKA 3: PAMIĘTNIK -->
+      <section id="tab-diary" class="tab-panel">
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Księga 2027</h2>
+            <div class="row">
+              <input type="month" id="diary-month-filter" />
+              <button id="btn-export-md" class="btn secondary small">Eksport .md</button>
+              <button id="btn-print-diary" class="btn ghost small">Drukuj / PDF</button>
+            </div>
+          </div>
+          <div id="diary-entries-list" class="diary-list"></div>
+        </div>
+      </section>
+
+      <!-- ZAKŁADKA 4: STATYSTYKI I PODSUMOWANIA -->
+      <section id="tab-stats" class="tab-panel">
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Statystyki i Heatmapa</h2>
+            <select id="heatmap-year">
+              <option value="2026">2026 (Testy)</option>
+              <option value="2027" selected>2027</option>
+            </select>
+          </div>
+          <div id="stats-kpi-grid" class="kpi-grid"></div>
+          <h3 class="mt">Heatmapa ocen Mentora</h3>
+          <div id="heatmap-grid" class="heatmap-grid"></div>
+          <h3 class="mt">Główne przyczyny wpadek (Root Cause)</h3>
+          <div id="root-cause-bars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Piramida Podsumowań</h2>
+            <button id="btn-copy-month-handover" class="btn secondary small">📋 Pakiet Startowy Miesiąca</button>
+          </div>
+          <p class="muted small">Generuj dane okresu (tydzień / miesiąc / kwartał / półrocze / rok), wyślij Mentorowi i zapisz gotowy raport w kronice.</p>
+          <div class="grid-4 mt-sm">
+            <label>Okres
+              <select id="review-type">
+                <option value="week">Tydzień</option>
+                <option value="month">Miesiąc</option>
+                <option value="quarter">Kwartał</option>
+                <option value="half_year">Półrocze</option>
+                <option value="year">Cały rok</option>
+              </select>
+            </label>
+            <label>Klucz (np. 2027-W01 / 2027-01)
+              <input type="text" id="review-key" placeholder="2027-01" />
+            </label>
+            <label>Od daty
+              <input type="date" id="review-start" />
+            </label>
+            <label>Do daty
+              <input type="date" id="review-end" />
+            </label>
+          </div>
+          <button id="btn-copy-period-mentor" class="btn secondary full mt-sm">📋 Kopiuj pakiet tego okresu dla Mentora</button>
+
+          <label class="mt">Twoje własne wnioski za ten okres
+            <textarea id="review-user-reflection" rows="2"></textarea>
+          </label>
+          <label>Raport Mentora
+            <textarea id="review-mentor-text" rows="4"></textarea>
+          </label>
+          <label>Cele na kolejny okres
+            <textarea id="review-next-goals" rows="2"></textarea>
+          </label>
+          <button id="btn-save-review" class="btn primary full">Zapisz podsumowanie okresu</button>
+
+          <div id="reviews-list" class="mt"></div>
+        </div>
+      </section>
+
+      <!-- ZAKŁADKA 5: USTAWIENIA -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="card">
+          <h2>Dynamiczne nawyki</h2>
+          <p class="muted small">Sen (min. 8 h) i kalorie (poniżej 2600) są wbudowane na stałe. Tutaj dodajesz nawyki typu Tak/Nie (np. Porządek w pokoju, Siłownia we wt/pt).</p>
+          <form id="habit-form" class="mt-sm">
+            <label>Nazwa nawyku
+              <input type="text" id="habit-name" placeholder="Np. Porządek w pokoju przez cały dzień" required />
+            </label>
+            <div class="days-picker" id="habit-days-container">
+              <label><input type="checkbox" value="1" checked /> Pn</label>
+              <label><input type="checkbox" value="2" checked /> Wt</label>
+              <label><input type="checkbox" value="3" checked /> Śr</label>
+              <label><input type="checkbox" value="4" checked /> Cz</label>
+              <label><input type="checkbox" value="5" checked /> Pt</label>
+              <label><input type="checkbox" value="6" checked /> Sb</label>
+              <label><input type="checkbox" value="7" checked /> Nd</label>
+            </div>
+            <button type="submit" class="btn primary mt-sm">Dodaj nawyk</button>
+          </form>
+          <div id="habits-manage-list" class="mt"></div>
+        </div>
+
+        <div class="card">
+          <h2>Bezpieczeństwo danych</h2>
+          <p class="muted small">Pobierz pełną kopię wszystkich tabel z bazy do pliku JSON (warto robić raz w miesiącu).</p>
+          <button id="btn-backup-json" class="btn secondary">💾 Pobierz pełny backup (.json)</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- NAWIGACJA MOBILNA -->
+    <nav class="nav-mobile">
+      <button class="nav-btn active" data-tab="today">Dzisiaj</button>
+      <button class="nav-btn" data-tab="study">Nauka</button>
+      <button class="nav-btn" data-tab="diary">Pamiętnik</button>
+      <button class="nav-btn" data-tab="stats">Staty</button>
+      <button class="nav-btn" data-tab="settings">Opcje</button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
