@@ -39,7 +39,7 @@
       </div>
       <nav class="nav-desktop">
         <button class="nav-btn active" data-tab="today">Dzisiaj</button>
-        <button class="nav-btn" data-tab="study">Nauka i Gry</button>
+        <button class="nav-btn" data-tab="study">Przedmioty i Gry</button>
         <button class="nav-btn" data-tab="diary">Pamiętnik</button>
         <button class="nav-btn" data-tab="stats">Statystyki</button>
         <button class="nav-btn" data-tab="settings">Ustawienia</button>
@@ -56,49 +56,15 @@
         <div id="penalties-banner" class="banner danger hidden"></div>
         <div id="yesterday-priorities-box" class="card accent-left hidden"></div>
 
-        <!-- Strumień dnia na żywo -->
-        <div class="card">
-          <h2>Strumień dnia na żywo</h2>
-          <p class="muted small">Notuj na gorąco z automatyczną godziną. To główny dowód dla Mentora.</p>
-          <form id="event-form" class="stream-form">
-            <div class="row">
-              <select id="event-category">
-                <option value="thought">Myśl / Obserwacja</option>
-                <option value="decision">Decyzja</option>
-                <option value="win">Sukces / Dowóz</option>
-                <option value="fail">Wpadka / Błąd</option>
-                <option value="study">Nauka</option>
-                <option value="school">Szkoła</option>
-                <option value="game">Gry</option>
-              </select>
-              <select id="event-root-cause" class="hidden">
-                <option value="">Przyczyna wpadki...</option>
-                <option value="fatigue">Zmęczenie</option>
-                <option value="phone_scroll">Telefon / Scroll</option>
-                <option value="no_plan">Brak planu</option>
-                <option value="laziness">Lenistwo / Odkładanie</option>
-                <option value="stress">Stres / Emocje</option>
-                <option value="social">Towarzystwo</option>
-                <option value="other">Inne</option>
-              </select>
-            </div>
-            <div class="row">
-              <input type="text" id="event-content" placeholder="Konkret: co zrobiłeś, jaka decyzja, jaki wynik..." required />
-              <button type="submit" class="btn primary">Dodaj</button>
-            </div>
-          </form>
-          <div id="events-list" class="timeline"></div>
-        </div>
-
-        <!-- Podsumowanie i metryki dnia -->
+        <!-- RUBRYKA 1: BAZA DNIA I NAWYKI -->
         <div class="card">
           <div class="card-header-row">
-            <h2>Metryki i zamknięcie dnia</h2>
+            <h2>1. Baza dnia i nawyki</h2>
             <span id="save-status" class="muted small"></span>
           </div>
 
           <label>Tytuł dnia (1 krótkie zdanie do pamiętnika)
-            <input type="text" id="day-title" placeholder="Np. Dowieziona matma mimo zmęczenia, ale poległem na kaloriach" />
+            <input type="text" id="day-title" placeholder="Np. Dowieziona matma i słówka, wieczorem trzymałem miskę" />
           </label>
 
           <div class="grid-4">
@@ -108,10 +74,10 @@
             <label>Nastrój (1–5)
               <input type="number" id="mood" min="1" max="5" />
             </label>
-            <label>Kalorie (cel: poniżej 2600)
+            <label>Kalorie (poniżej 2600) <span id="calories-badge" class="pill"></span>
               <input type="number" id="calories" min="0" placeholder="kcal" />
             </label>
-            <label>Sen (cel: min. 8 h)
+            <label>Sen (min. 8 h) <span id="sleep-badge" class="pill"></span>
               <input type="number" id="sleep-hours" step="0.25" min="0" max="24" placeholder="godz." />
             </label>
           </div>
@@ -127,36 +93,18 @@
 
           <h3>Nawyki zaplanowane na dziś</h3>
           <div id="today-habits-list" class="habits-grid"></div>
+        </div>
 
-          <h3>Dzienne rundy: Wnisze i Krillion</h3>
-          <div class="grid-2">
-            <div class="subcard">
-              <strong>Wnisze</strong>
-              <div class="row">
-                <select id="wnisze-status">
-                  <option value="skipped">Nie zagrano</option>
-                  <option value="played">Zagrano</option>
-                  <option value="banned_by_penalty">Zakaz (Kara)</option>
-                  <option value="exempt">Siła wyższa</option>
-                </select>
-                <input type="number" id="wnisze-score" placeholder="Punkty" />
-              </div>
-            </div>
-            <div class="subcard">
-              <strong>Krillion</strong>
-              <div class="row">
-                <select id="krillion-status">
-                  <option value="skipped">Nie zagrano</option>
-                  <option value="played">Zagrano</option>
-                  <option value="banned_by_penalty">Zakaz (Kara)</option>
-                  <option value="exempt">Siła wyższa</option>
-                </select>
-                <input type="number" id="krillion-score" placeholder="Punkty" />
-              </div>
-            </div>
+        <!-- RUBRYKA 2: NAUKA I POSTĘP PRZEDMIOTÓW -->
+        <div class="card">
+          <div class="card-header-row">
+            <h2>2. Nauka — rubryki i postęp</h2>
+            <button class="btn ghost small" onclick="switchTab('study')">+ Zarządzaj przedmiotami</button>
           </div>
+          <p class="muted small">Każdy przedmiot zapisuje postęp osobno na wybraną datę i od razu aktualizuje pasek postępu.</p>
+          <div id="today-tracks-list" class="mt-sm"></div>
 
-          <h3>Szkoła i nauka</h3>
+          <h3>Podsumowanie szkoły i planu nauki</h3>
           <div class="grid-3">
             <label>Szkoła
               <select id="school-status">
@@ -169,7 +117,7 @@
             <label>Liczba zaległości szkolnych
               <input type="number" id="school-backlog" min="0" value="0" />
             </label>
-            <label>Plan nauki własnej
+            <label>Ogólny plan nauki
               <select id="learning-status">
                 <option value="">— wybierz —</option>
                 <option value="done">Dowieziony</option>
@@ -178,26 +126,99 @@
               </select>
             </label>
           </div>
+        </div>
 
-          <label>Wieczorna refleksja (co nie zmieściło się w strumieniu)
+        <!-- RUBRYKA 3: GRY I DZIENNE RUNDY -->
+        <div class="card">
+          <h2>3. Gry, dzienne rundy i osiągnięcia</h2>
+          <div class="grid-2">
+            <div class="subcard">
+              <strong>Wnisze</strong>
+              <div class="row mt-sm">
+                <select id="wnisze-status">
+                  <option value="skipped">Nie zagrano</option>
+                  <option value="played">Zagrano</option>
+                  <option value="banned_by_penalty">Zakaz (Kara)</option>
+                  <option value="exempt">Siła wyższa</option>
+                </select>
+                <input type="number" id="wnisze-score" placeholder="Punkty" />
+              </div>
+            </div>
+            <div class="subcard">
+              <strong>Krillion</strong>
+              <div class="row mt-sm">
+                <select id="krillion-status">
+                  <option value="skipped">Nie zagrano</option>
+                  <option value="played">Zagrano</option>
+                  <option value="banned_by_penalty">Zakaz (Kara)</option>
+                  <option value="exempt">Siła wyższa</option>
+                </select>
+                <input type="number" id="krillion-score" placeholder="Punkty" />
+              </div>
+            </div>
+          </div>
+
+          <h3>Osiągnięcia / wyniki z gier dzisiaj</h3>
+          <form id="today-ach-form" class="grid-3">
+            <input type="text" id="today-ach-game" placeholder="Gra (np. DSJ4, GeoGuessr)" required />
+            <input type="text" id="today-ach-title" placeholder="Wynik / osiągnięcie / rekord" required />
+            <button type="submit" class="btn secondary">Dodaj na dziś</button>
+          </form>
+          <div id="today-ach-list" class="mt-sm"></div>
+        </div>
+
+        <!-- RUBRYKA 4: ZDARZENIA, DECYZJE I REFLEKSJA -->
+        <div class="card">
+          <h2>4. Zdarzenia, decyzje i refleksja wieczorna</h2>
+          <p class="muted small">Dodawaj kluczowe momenty, dobre decyzje i wpadki z całego dnia (wieczorne uzupełnianie jest całkowicie w porządku).</p>
+          <form id="event-form" class="stream-form">
+            <div class="row">
+              <select id="event-category">
+                <option value="win">Sukces / Plus</option>
+                <option value="fail">Wpadka / Minus</option>
+                <option value="decision">Ważna decyzja</option>
+                <option value="school">Szkoła</option>
+                <option value="study">Nauka</option>
+                <option value="game">Gry</option>
+                <option value="thought">Myśl / Notatka</option>
+              </select>
+              <select id="event-root-cause" class="hidden">
+                <option value="">Przyczyna wpadki...</option>
+                <option value="fatigue">Zmęczenie</option>
+                <option value="phone_scroll">Telefon / Scroll</option>
+                <option value="no_plan">Brak planu</option>
+                <option value="laziness">Lenistwo / Odkładanie</option>
+                <option value="stress">Stres / Emocje</option>
+                <option value="social">Towarzystwo</option>
+                <option value="other">Inne</option>
+              </select>
+            </div>
+            <div class="row mt-sm">
+              <input type="text" id="event-content" placeholder="Konkret: co się wydarzyło, jaka decyzja..." required />
+              <button type="submit" class="btn primary">Dodaj</button>
+            </div>
+          </form>
+          <div id="events-list" class="timeline"></div>
+
+          <label class="mt">Refleksja wieczorna (podsumowanie dnia do pamiętnika)
             <textarea id="evening-reflection" rows="3" placeholder="Szczery bilans dnia..."></textarea>
           </label>
 
-          <label>Twarde priorytety na JUTRO (1–3 punkty — rozliczę Cię z nich jutro)
-            <textarea id="tomorrow-priorities" rows="2" placeholder="1. ...&#10;2. ..."></textarea>
+          <label>Twarde, policzalne priorytety na JUTRO (1–3 konkretne punkty)
+            <textarea id="tomorrow-priorities" rows="2" placeholder="1. Matma Tydz. X Dzień Y (min. 45 min)&#10;2. Angielski +20 słówek&#10;3. Kalorie < 2600"></textarea>
           </label>
 
           <label>Siła wyższa (TYLKO szpital / choroba / nagłe zdarzenie losowe)
             <input type="text" id="exemption-reason" placeholder="Zostaw puste w normalny dzień" />
           </label>
 
-          <button id="btn-save-day" class="btn primary full">Zapisz wersję dnia w chmurze</button>
+          <button id="btn-save-day" class="btn primary full">Zapisz dzień w chmurze</button>
         </div>
 
-        <!-- Sekcja Mentora -->
+        <!-- RUBRYKA 5: ROZLICZENIE Z MENTOREM -->
         <div class="card">
-          <h2>Rozliczenie z Mentorem</h2>
-          <p class="muted small">1) Zapisz dzień → 2) Skopiuj pakiet i wklej w miesięcznym czacie z Mentorem → 3) Wklej zwrotny blok JSON, żeby zapisać ocenę i zamknąć dzień.</p>
+          <h2>5. Rozliczenie z Mentorem</h2>
+          <p class="muted small">1) Zapisz dzień → 2) Skopiuj pakiet i wklej w czacie z Mentorem → 3) Wklej zwrotny blok JSON, żeby zapisać ocenę i zamknąć dzień.</p>
           <button id="btn-copy-mentor" class="btn secondary full">📋 Kopiuj pakiet dnia dla Mentora</button>
 
           <div id="mentor-import-box" class="mt">
@@ -211,55 +232,50 @@
         </div>
       </section>
 
-      <!-- ZAKŁADKA 2: NAUKA I GRY -->
+      <!-- ZAKŁADKA 2: PRZEDMIOTY I GRY (KONFIGURACJA I HISTORIA) -->
       <section id="tab-study" class="tab-panel">
         <div class="card">
-          <h2>Przedmioty i tory etapowe</h2>
-          <div id="tracks-list"></div>
-
-          <details class="mt">
-            <summary>+ Dodaj nowy przedmiot / tor nauki</summary>
-            <form id="track-form" class="mt">
-              <div class="grid-2">
-                <label>Nazwa przedmiotu
-                  <input type="text" id="track-name" placeholder="Np. Matematyka / Angielski słówka" required />
-                </label>
-                <label>Tryb śledzenia
-                  <select id="track-type">
-                    <option value="week_day">Etapowy (Tydzień / Dzień)</option>
-                    <option value="counter">Licznik puli (Nauczone / Do nauczenia)</option>
-                    <option value="general">Przedmiot szkolny (Oceny i czas)</option>
-                  </select>
-                </label>
-              </div>
-              <div class="grid-4">
-                <label>Start: Tydzień / Nauczone
-                  <input type="number" id="track-primary" value="1" />
-                </label>
-                <label>Start: Dzień / Do nauczenia
-                  <input type="number" id="track-secondary" value="1" />
-                </label>
-                <label>Cel końcowy (opcj.)
-                  <input type="number" id="track-target" placeholder="Np. 76 lub 2000" />
-                </label>
-                <label>Jednostka (opcj.)
-                  <input type="text" id="track-unit" placeholder="Np. słówek / tyg." />
-                </label>
-              </div>
-              <button type="submit" class="btn primary">Dodaj tor nauki</button>
-            </form>
-          </details>
+          <h2>Dodaj nowy przedmiot / tor nauki</h2>
+          <form id="track-form">
+            <div class="grid-2">
+              <label>Nazwa przedmiotu
+                <input type="text" id="track-name" placeholder="Np. Matematyka / Angielski słówka / TryHackMe" required />
+              </label>
+              <label>Tryb śledzenia
+                <select id="track-type">
+                  <option value="week_day">Etapowy (Tydzień / Dzień)</option>
+                  <option value="counter">Licznik puli (Nauczone / Do nauczenia)</option>
+                  <option value="general">Ogólny (Minuty, oceny i tematy)</option>
+                </select>
+              </label>
+            </div>
+            <div class="grid-4">
+              <label>Start: Tydzień / Nauczone
+                <input type="number" id="track-primary" value="1" />
+              </label>
+              <label>Start: Dzień / Do nauczenia
+                <input type="number" id="track-secondary" value="1" />
+              </label>
+              <label>Cel końcowy (do paska %)
+                <input type="number" id="track-target" placeholder="Np. 76 lub 2000" />
+              </label>
+              <label>Jednostka (opcj.)
+                <input type="text" id="track-unit" placeholder="Np. słówek / tyg." />
+              </label>
+            </div>
+            <button type="submit" class="btn primary">Dodaj przedmiot</button>
+          </form>
         </div>
 
         <div class="card">
-          <h2>Hall of Fame — Osiągnięcia z gier</h2>
-          <form id="ach-form" class="grid-3">
-            <input type="text" id="ach-game" placeholder="Gra (np. DSJ4, Wnisze...)" required />
-            <input type="text" id="ach-title" placeholder="Osiągnięcie / rekord" required />
-            <button type="submit" class="btn primary">Zapisz na wybraną datę</button>
-          </form>
-          <input type="text" id="ach-notes" class="mt-sm" placeholder="Dodatkowy komentarz (opcjonalnie)" />
-          <div id="achievements-list" class="mt"></div>
+          <h2>Zarządzanie przedmiotami (korekta stanu)</h2>
+          <p class="muted small">Tutaj możesz poprawić ręcznie obecny tydzień/liczbę słówek albo wyłączyć przedmiot, gdy go skończysz.</p>
+          <div id="tracks-manage-list" class="mt-sm"></div>
+        </div>
+
+        <div class="card">
+          <h2>Hall of Fame — Wszystkie osiągnięcia z gier</h2>
+          <div id="achievements-list"></div>
         </div>
       </section>
 
@@ -289,8 +305,13 @@
             </select>
           </div>
           <div id="stats-kpi-grid" class="kpi-grid"></div>
+
+          <h3 class="mt">Postęp w nauce (Twoje tory)</h3>
+          <div id="stats-tracks-progress"></div>
+
           <h3 class="mt">Heatmapa ocen Mentora</h3>
           <div id="heatmap-grid" class="heatmap-grid"></div>
+
           <h3 class="mt">Główne przyczyny wpadek (Root Cause)</h3>
           <div id="root-cause-bars"></div>
         </div>
@@ -342,7 +363,7 @@
       <section id="tab-settings" class="tab-panel">
         <div class="card">
           <h2>Dynamiczne nawyki</h2>
-          <p class="muted small">Sen (min. 8 h) i kalorie (poniżej 2600) są wbudowane na stałe. Tutaj dodajesz nawyki typu Tak/Nie (np. Porządek w pokoju, Siłownia we wt/pt).</p>
+          <p class="muted small">Sen (min. 8 h) i kalorie (poniżej 2600) są wbudowane na stałe. Tutaj dodajesz nawyki typu Tak/Nie (np. Porządek w pokoju, Siłownia).</p>
           <form id="habit-form" class="mt-sm">
             <label>Nazwa nawyku
               <input type="text" id="habit-name" placeholder="Np. Porządek w pokoju przez cały dzień" required />
@@ -372,7 +393,7 @@
     <!-- NAWIGACJA MOBILNA -->
     <nav class="nav-mobile">
       <button class="nav-btn active" data-tab="today">Dzisiaj</button>
-      <button class="nav-btn" data-tab="study">Nauka</button>
+      <button class="nav-btn" data-tab="study">Przedmioty</button>
       <button class="nav-btn" data-tab="diary">Pamiętnik</button>
       <button class="nav-btn" data-tab="stats">Staty</button>
       <button class="nav-btn" data-tab="settings">Opcje</button>
